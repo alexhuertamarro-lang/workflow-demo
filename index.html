@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprobación de Órdenes — Conflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0e1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a5b4fc;
+      letter-spacing: .5px;
+      margin-bottom: 16px;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #6366f1;
+      box-shadow: 0 0 6px #6366f1;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    h1 {
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      letter-spacing: -.5px;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #64748b;
+      max-width: 480px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+    .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      margin: 3px;
+    }
+
+    /* ── Flow container ── */
+    .flow-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Step row ── */
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    /* ── Node card ── */
+    .node {
+      background: #1e2533;
+      border: 1px solid #2d3748;
+      border-radius: 16px;
+      padding: 18px 22px;
+      width: 190px;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .node:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .node-icon {
+      font-size: 26px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .node-app {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .node-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .node-desc {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* Node accent colors */
+    .node-telegram  { border-top: 3px solid #2AABEE; }
+    .node-logic     { border-top: 3px solid #f59e0b; }
+    .node-code      { border-top: 3px solid #8b5cf6; }
+    .node-sheets    { border-top: 3px solid #22c55e; }
+    .node-gmail     { border-top: 3px solid #ef4444; }
+    .node-telegram-out { border-top: 3px solid #2AABEE; }
+
+    /* ── Arrows ── */
+    .arrow-right {
+      display: flex;
+      align-items: center;
+      padding-top: 32px;
+      flex-shrink: 0;
+    }
+    .arrow-line {
+      width: 32px;
+      height: 2px;
+      background: #2d3748;
+      position: relative;
+    }
+    .arrow-line::after {
+      content: '';
+      position: absolute;
+      right: -1px; top: -4px;
+      width: 0; height: 0;
+      border-left: 7px solid #2d3748;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    /* ── Vertical arrow ── */
+    .arrow-down {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .arrow-down-line {
+      width: 2px;
+      height: 28px;
+      background: #2d3748;
+      position: relative;
+    }
+    .arrow-down-line::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: -4px;
+      width: 0; height: 0;
+      border-top: 7px solid #2d3748;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+
+    /* ── Branch section ── */
+    .branch-section {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .branch-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .branch-label.yes { color: #22c55e; }
+    .branch-label.no  { color: #ef4444; }
+
+    .branches {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .branch {
+      flex: 1;
+      max-width: 400px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid #1e2533;
+      border-radius: 20px;
+      padding: 20px 16px;
+    }
+    .branch.yes { border-color: rgba(34,197,94,.2); }
+    .branch.no  { border-color: rgba(239,68,68,.2); }
+
+    .branch-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e2533;
+    }
+    .branch-icon { font-size: 18px; }
+    .branch-title { font-size: 13px; font-weight: 700; }
+    .branch.yes .branch-title { color: #22c55e; }
+    .branch.no  .branch-title { color: #ef4444; }
+    .branch-cond {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .branch .node { width: 100%; margin-bottom: 10px; }
+    .branch .node:last-child { margin-bottom: 0; }
+
+    /* Gmail special: 2 nodes side by side */
+    .double-nodes {
+      display: flex;
+      gap: 10px;
+    }
+    .double-nodes .node { flex: 1; }
+
+    /* ── If node centered ── */
+    .if-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 0;
+    }
+
+    /* ── Section divider ── */
+    .section-arrow {
+      text-align: center;
+      margin: 6px 0;
+      color: #2d3748;
+      font-size: 18px;
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      max-width: 860px;
+      margin: 48px auto 0;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      flex: 1;
+      min-width: 160px;
+      background: #1e2533;
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .footer a {
+      color: #6366f1;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .branches { flex-direction: column; }
+      .branch { max-width: 100%; }
+      .double-nodes { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge"><div class="badge-dot"></div>Automatización activa · n8n</div>
+    <h1>Aprobación de Órdenes de Compra</h1>
+    <p class="subtitle">
+      Workflow automatizado que gestiona la aprobación o rechazo de órdenes de compra
+      vía Telegram, consulta Google Sheets y notifica al proveedor por email.
+    </p>
+    <div>
+      <span class="tag">Telegram</span>
+      <span class="tag">Google Sheets</span>
+      <span class="tag">Gmail</span>
+      <span class="tag">JavaScript</span>
+      <span class="tag">n8n</span>
+    </div>
+  </div>
+
+  <!-- FLOW -->
+  <div class="flow-wrap">
+
+    <!-- Trigger -->
+    <div class="step-row">
+      <div class="node node-telegram">
+        <span class="node-icon">📱</span>
+        <div class="node-app">Telegram</div>
+        <div class="node-name">Trigger de mensaje</div>
+        <div class="node-desc">Escucha mensajes entrantes con la respuesta del responsable</div>
+      </div>
+    </div>
+
+    <div class="section-arrow">↓</div>
+
+    <!-- If -->
+    <div class="if-row">
+      <div class="node node-logic">
+        <span class="node-icon">🔀</span>
+        <div class="node-app">Lógica</div>
+        <div class="node-name">¿Mensaje empieza con "Si"?</div>
+        <div class="node-desc">Evalúa si la respuesta es una aprobación o un rechazo</div>
+      </div>
+    </div>
+
+    <div class="section-arrow">↓</div>
+
+    <!-- Branches -->
+    <div class="branches">
+
+      <!-- YES branch -->
+      <div class="branch yes">
+        <div class="branch-header">
+          <span class="branch-icon">✅</span>
+          <div>
+            <div class="branch-title">APROBADO</div>
+            <div class="branch-cond">Mensaje = "Si-{ID_Orden}"</div>
+          </div>
+        </div>
+
+        <div class="node node-code">
+          <span class="node-icon">⚙️</span>
+          <div class="node-app">JavaScript</div>
+          <div class="node-name">Extrae ID de orden</div>
+          <div class="node-desc">Parsea el mensaje para obtener el ID de la orden pendiente</div>
+        </div>
+
+        <div class="arrow-down"><div class="arrow-down-line"></div></div>
+
+        <div class="node node-sheets">
+          <span class="node-icon">📊</span>
+          <div class="node-app">Google Sheets</div>
+          <div class="node-name">Busca en ordenes_pendientes</div>
+          <div class="node-desc">Obtiene producto, proveedor y stock actual de la hoja de cálculo</div>
+        </div>
+
+        <div class="arrow-down"><div class="arrow-down-line"></div></div>
+
+        <div class="node node-gmail">
+          <span class="node-icon">📧</span>
+          <div class="node-app">Gmail</div>
+          <div class="node-name">Email al proveedor</div>
+          <div class="node-desc">Envía orden de compra con producto, stock mínimo y fecha requerida</div>
+        </div>
+
+      </div>
+
+      <!-- NO branch -->
+      <div class="branch no">
+        <div class="branch-header">
+          <span class="branch-icon">❌</span>
+          <div>
+            <div class="branch-title">RECHAZADO</div>
+            <div class="branch-cond">Cualquier otra respuesta</div>
+          </div>
+        </div>
+
+        <div class="node node-sheets">
+          <span class="node-icon">📊</span>
+          <div class="node-app">Google Sheets</div>
+          <div class="node-name">Busca en ordenes_pendientes</div>
+          <div class="node-desc">Registra el rechazo para historial y auditoría</div>
+        </div>
+
+        <div class="arrow-down"><div class="arrow-down-line"></div></div>
+
+        <div class="node node-telegram-out">
+          <span class="node-icon">📱</span>
+          <div class="node-app">Telegram</div>
+          <div class="node-name">Notifica rechazo</div>
+          <div class="node-desc">"❌ Orden cancelada. No se enviará al proveedor."</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-lbl">Nodos automatizados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0</div>
+      <div class="stat-lbl">Intervención manual</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">&lt;5s</div>
+      <div class="stat-lbl">Tiempo de respuesta</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-lbl">Herramientas integradas</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Construido con n8n · <a href="https://conflow.mx" target="_blank">Conflow</a> — Automatización para empresas en Monterrey
+  </div>
+
+</body>
+</html>
